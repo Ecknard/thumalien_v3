@@ -1,0 +1,65 @@
+name: CI — Thumalien v2
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: thumalien_test
+          POSTGRES_USER: thumalien
+          POSTGRES_PASSWORD: thumalien_secret
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Download spaCy models
+        run: |
+          python -m spacy download fr_core_news_sm
+          python -m spacy download en_core_web_sm
+
+      - name: Download NLTK data
+        run: python -c "import nltk; [nltk.download(r, quiet=True) for r in ['stopwords','punkt']]"
+
+      - name: Lint with ruff
+        run: ruff check src/ tests/ --ignore E501 || true
+
+      - name: Run tests
+        env:
+          POSTGRES_DB: thumalien_test
+          POSTGRES_USER: thumalien
+          POSTGRES_PASSWORD: thumalien_secret
+          POSTGRES_HOST: localhost
+          POSTGRES_PORT: 5432
+        run: pytest tests/ -v --tb=short --cov=src --cov-report=xml
+
+      - name: Upload coverage
+        uses: codecov/codecov-action@v4
+        with:
+          file: ./coverage.xml
+        continue-on-error: true

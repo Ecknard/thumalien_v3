@@ -1,0 +1,43 @@
+# Environnement
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Data (volumineuse)
+data/raw/
+data/processed/
+data/monitoring/emissions.csv
+
+# Modèles (Git LFS ou DVC)
+data/models/fake_news_detector/
+!data/models/fake_news_detector/training_metrics.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Tests
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Streamlit
+.streamlit/
+
+# Logs
+*.log
